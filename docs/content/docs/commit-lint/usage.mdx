@@ -49,12 +49,12 @@ or of the file given to `--config`. Without a file, or without a
 
 ## Exit codes
 
-| Exit | Meaning                                                |
-| ---- | ------------------------------------------------------ |
-| `0`  | Valid, or no `[commit]` section to lint against        |
-| `1`  | Failed linting, an empty recorded message, or an error |
-| `2`  | Usage error, or no commit message to lint              |
+| Exit | Meaning                                                  |
+| ---- | -------------------------------------------------------- |
+| `0`  | Valid, or no `[commit]` section to lint against          |
+| `1`  | Failed linting, or an empty recorded message             |
+| `2`  | Usage error, no commit message to lint, or another error |
 
-Errors with exit `1` include an invalid config, an unreadable file, a
-failing `git`, and `--last` without a commit at `HEAD`. A message containing only blank lines and comments
-exits `2`.
+Exit `2` covers an invalid config, an unreadable file, a failing or
+missing `git`, and `--last` without a commit at `HEAD`. A message
+containing only blank lines and comments exits `2` too.

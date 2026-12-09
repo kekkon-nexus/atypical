@@ -17,8 +17,10 @@
 
 use chumsky::prelude::*;
 
+pub mod cli;
 pub mod config;
 pub mod ignore;
+pub mod range;
 
 /// Opening and closing delimiter, in that order.
 pub type DelimitedBy = [char; 2];
