@@ -257,6 +257,16 @@ fn comments_only_is_a_usage_error() {
 }
 
 #[test]
+fn version_is_clean() {
+    let output = lint(&["--version"], None);
+
+    assert_eq!(output.status.code(), Some(0));
+    assert!(
+        String::from_utf8_lossy(&output.stdout).starts_with("atypical-commit ")
+    );
+}
+
+#[test]
 fn no_input_is_a_usage_error() {
     let output = lint(&[], None);
 
@@ -268,7 +278,7 @@ fn no_input_is_a_usage_error() {
 fn unreadable_file_fails() {
     let output = lint(&["/nonexistent/commit-msg"], None);
 
-    assert_eq!(output.status.code(), Some(1));
+    assert_eq!(output.status.code(), Some(2));
 }
 
 #[test]
@@ -336,14 +346,14 @@ fn invalid_config_fails() {
         Some("add: message\n"),
     );
 
-    assert_eq!(output.status.code(), Some(1));
+    assert_eq!(output.status.code(), Some(2));
 
     let output = lint(
         &["--config", "/nonexistent/atypical.toml", "-"],
         Some("add: message\n"),
     );
 
-    assert_eq!(output.status.code(), Some(1));
+    assert_eq!(output.status.code(), Some(2));
 }
 
 #[test]
@@ -457,7 +467,7 @@ fn range_without_merge_base_fails() {
 
     let output = lint_in(&dir, &["--from", "main", "--to", "other"], None);
 
-    assert_eq!(output.status.code(), Some(1));
+    assert_eq!(output.status.code(), Some(2));
     assert!(stderr(&output).contains("Cannot find merge-base"));
 }
 
@@ -467,11 +477,11 @@ fn unknown_revision_fails() {
 
     let output = lint_in(&dir, &["--from", "nope", "--to", "HEAD"], None);
 
-    assert_eq!(output.status.code(), Some(1));
+    assert_eq!(output.status.code(), Some(2));
 
     let output = lint_in(&dir, &["--to", "nope"], None);
 
-    assert_eq!(output.status.code(), Some(1));
+    assert_eq!(output.status.code(), Some(2));
 }
 
 #[test]
@@ -503,7 +513,7 @@ fn last_without_commits_fails() {
 
     let output = lint_in(&dir, &["--last"], None);
 
-    assert_eq!(output.status.code(), Some(1));
+    assert_eq!(output.status.code(), Some(2));
 }
 
 #[test]
@@ -522,7 +532,7 @@ fn range_without_git_fails() {
     for args in [["--from", "HEAD"], ["--to", "HEAD"]] {
         let output = lint_without_git(&dir, &args);
 
-        assert_eq!(output.status.code(), Some(1), "{args:?}");
+        assert_eq!(output.status.code(), Some(2), "{args:?}");
         assert!(stderr(&output).contains("Cannot run `git`"), "{args:?}");
     }
 }
@@ -583,7 +593,7 @@ fn range_with_an_invalid_config_fails() {
         None,
     );
 
-    assert_eq!(output.status.code(), Some(1));
+    assert_eq!(output.status.code(), Some(2));
 
     let output = lint_in(
         &dir,
@@ -591,7 +601,7 @@ fn range_with_an_invalid_config_fails() {
         None,
     );
 
-    assert_eq!(output.status.code(), Some(1));
+    assert_eq!(output.status.code(), Some(2));
 }
 
 #[test]
@@ -605,7 +615,7 @@ fn a_revision_is_never_read_as_an_option() {
     for args in [["--to=-n1"], ["--from=-n1"]] {
         let output = lint_in(&dir, &args, None);
 
-        assert_eq!(output.status.code(), Some(1), "{args:?}");
+        assert_eq!(output.status.code(), Some(2), "{args:?}");
     }
 }
 
@@ -707,7 +717,7 @@ fn slots_that_cannot_be_told_apart_fail() {
     );
     let stderr = stderr(&output);
 
-    assert_eq!(output.status.code(), Some(1));
+    assert_eq!(output.status.code(), Some(2));
     assert!(stderr.contains("takes the whole run"), "{stderr}");
     assert!(stderr.contains("modifiers-pre"), "{stderr}");
 }

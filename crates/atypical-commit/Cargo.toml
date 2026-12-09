@@ -13,7 +13,6 @@ name = "commit-lint"
 path = "src/main.rs"
 
 [dependencies]
-anyhow = { workspace = true }
 ariadne = { workspace = true }
 atypical-config = { workspace = true }
 chumsky = { workspace = true }
@@ -30,7 +29,6 @@ toml = { workspace = true, features = ["parse", "serde", "std"] }
 default = ["cli", "color", "std"]
 
 std = [
-  "anyhow/std",
   "chumsky/stacker",
   "chumsky/std",
   "clap/std",

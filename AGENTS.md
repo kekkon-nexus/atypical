@@ -5,14 +5,18 @@ the crate READMEs.
 
 ## Layout
 
-Rust workspace on nightly, two crates:
+Rust workspace on nightly, three crates:
 
-- `crates/atypical-commit`: `commit-lint` (`src/main.rs`, with
-  `src/range.rs` behind `--from`/`--to`) and a chumsky parser
+- `crates/atypical-commit`: `commit-lint` (`src/cli.rs`, with
+  `src/range.rs` behind `--from`/`--to`; `src/main.rs` only runs git
+  for it) and a chumsky parser
   (`src/lib.rs`). `src/config.rs` is the `[commit]` schema, lowered into
   `Tokens`; `src/ignore.rs` holds the default ignores.
 - `crates/atypical-config`: `find`, `load`, `resolve`, `section`. Owns
   `extends` and named-array merging; knows no section schema.
+- `crates/atypical-commit-wasm`: the `wasm32-wasip3` component. It
+  exports `run`, returning the outcome for the host to map, and imports
+  git from the host (`wit/world.wit`).
 
 The grammar is data: `Tokens` is an ordered slot list that `prefix()`
 walks from chumsky's context. New syntax extends `Slot`/`CommitConfig`,
@@ -56,14 +60,13 @@ on `bun run check` and `bun run test` under `cargo llvm-cov` with
   crate enables what it uses. Crates inherit `[workspace.package]` fields.
 - The `std`, `cli` and `color` features only forward dependency
   features; nothing is `cfg`-gated.
-- Library errors are enums implementing `Display` and `Error`; `anyhow`
-  stays in the binary.
+- Errors are enums implementing `Display` and `Error`.
 
 ## Contracts
 
 Each is pinned by tests; change a test only on purpose.
 
-- Exit codes: `Exit` and `after_help` in `main.rs` (`tests/cli.rs`).
+- Exit codes: `Outcome::code` and `after_help` in `cli.rs` (`tests/cli.rs`).
 - The header is the first line neither blank nor a `#` comment; CRLF is
   tolerated (`message_header`). In a range the message is already
   cleaned, so the header is its first line (`recorded_header`).
