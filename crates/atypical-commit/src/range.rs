@@ -1,6 +1,4 @@
-use std::process::{Command, Output};
-
-use anyhow::{Context, Result, bail};
+//! Commit ranges read through a [`Git`] the host supplies.
 
 /// Record and field separators, chosen because a commit message is
 /// far likelier to hold a newline than either. A message that does
@@ -10,11 +8,78 @@ use anyhow::{Context, Result, bail};
 const RECORD: char = '\x1e';
 const FIELD: char = '\x1f';
 
-fn git(args: &[&str]) -> Result<Output> {
-    Command::new("git")
-        .args(args)
-        .output()
-        .context("Cannot run `git`; is it on PATH?")
+/// What one run of git produced. `code` is `None` when git was
+/// killed by a signal.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Output {
+    pub code: Option<i32>,
+    pub stdout: Vec<u8>,
+    pub stderr: Vec<u8>,
+}
+
+impl Output {
+    fn stderr(&self) -> String {
+        String::from_utf8_lossy(&self.stderr).trim().to_owned()
+    }
+}
+
+/// Runs git for a range. The host owns spawning; everything else,
+/// from argument order to reading the output, stays here.
+pub trait Git {
+    /// Run `git` with `args`.
+    ///
+    /// # Errors
+    ///
+    /// [`Unavailable`] when git cannot be run at all.
+    fn run(&mut self, args: &[&str]) -> Result<Output, Unavailable>;
+}
+
+/// Git cannot be run: not on `PATH`, or a host without processes.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Unavailable(pub String);
+
+impl core::fmt::Display for Unavailable {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        write!(f, "Cannot run `git`: {}", self.0)
+    }
+}
+
+impl core::error::Error for Unavailable {}
+
+/// A range that cannot be read.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Error {
+    Unavailable(Unavailable),
+    /// `from` and `to` share no history, as in a shallow clone.
+    NoMergeBase {
+        from: String,
+        to: String,
+    },
+    /// Git ran and failed, e.g. on an unknown revision.
+    Git(String),
+}
+
+impl core::fmt::Display for Error {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        match self {
+            Self::Unavailable(error) => error.fmt(f),
+            Self::NoMergeBase { from, to } => write!(
+                f,
+                "Cannot find merge-base between '{from}' and '{to}'. This \
+                 typically indicates incomplete git history (e.g. a shallow \
+                 clone). Consider fetching more history."
+            ),
+            Self::Git(stderr) => f.write_str(stderr),
+        }
+    }
+}
+
+impl core::error::Error for Error {}
+
+impl From<Unavailable> for Error {
+    fn from(error: Unavailable) -> Self {
+        Self::Unavailable(error)
+    }
 }
 
 /// The `<sha><FIELD><message><RECORD>` records `git log` wrote, which
@@ -39,10 +104,16 @@ fn range(from: Option<&str>, to: &str) -> String {
 /// `to` included, as `git log from..to` walks them. `to` defaults to
 /// `HEAD`; without `from` the whole history reachable from `to` is
 /// walked.
+///
+/// # Errors
+///
+/// [`Error`] when git cannot be run, `from` and `to` share no history,
+/// or git rejects a revision.
 pub fn commits(
+    git: &mut impl Git,
     from: Option<&str>,
     to: Option<&str>,
-) -> Result<Vec<(String, String)>> {
+) -> Result<Vec<(String, String)>, Error> {
     let to = to.unwrap_or("HEAD");
 
     if let Some(from) = from {
@@ -50,39 +121,44 @@ pub fn commits(
         // that happen to be present, as in a shallow clone.
         // `--end-of-options`, not `--`, which would make git read the
         // revisions as paths.
-        let base = git(&["merge-base", "--end-of-options", from, to])?;
+        let base = git.run(&["merge-base", "--end-of-options", from, to])?;
 
-        if base.status.code() == Some(1) {
-            bail!(
-                "Cannot find merge-base between '{from}' and '{to}'. This \
-                 typically indicates incomplete git history (e.g. a shallow \
-                 clone). Consider fetching more history."
-            );
-        }
-
-        if !base.status.success() {
-            bail!("{}", String::from_utf8_lossy(&base.stderr).trim());
+        match base.code {
+            Some(0) => {}
+            Some(1) => {
+                return Err(Error::NoMergeBase {
+                    from: from.to_owned(),
+                    to: to.to_owned(),
+                });
+            }
+            _ => return Err(Error::Git(base.stderr())),
         }
     }
 
-    log(&[], &range(from, to))
+    log(git, &[], &range(from, to))
 }
 
 /// The commit at `HEAD`.
-pub fn last() -> Result<Vec<(String, String)>> {
-    log(&["-1"], "HEAD")
+///
+/// # Errors
+///
+/// [`Error`] when git cannot be run or there is no `HEAD` yet.
+pub fn last(git: &mut impl Git) -> Result<Vec<(String, String)>, Error> {
+    log(git, &["-1"], "HEAD")
 }
 
-fn log(options: &[&str], revision: &str) -> Result<Vec<(String, String)>> {
+fn log(
+    git: &mut impl Git,
+    options: &[&str],
+    revision: &str,
+) -> Result<Vec<(String, String)>, Error> {
     let format = format!("--format=%h{FIELD}%B{RECORD}");
-    let log =
-        git(
-            &[&["log", &format], options, &["--end-of-options", revision]]
-                .concat(),
-        )?;
+    let log = git.run(
+        &[&["log", &format], options, &["--end-of-options", revision]].concat(),
+    )?;
 
-    if !log.status.success() {
-        bail!("{}", String::from_utf8_lossy(&log.stderr).trim());
+    if log.code != Some(0) {
+        return Err(Error::Git(log.stderr()));
     }
 
     // Git stores message bytes as they were given, so a commit made
