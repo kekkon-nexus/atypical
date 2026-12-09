@@ -42,7 +42,6 @@
     "@types/react-dom": "catalog:react",
     "naga-wasm": "catalog:dev",
     "tailwindcss": "catalog:dev",
-    "typescript": "catalog:dev",
     "vite": "catalog:dev",
     "wrangler": "catalog:dev"
   }

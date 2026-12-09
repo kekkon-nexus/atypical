@@ -42,21 +42,17 @@
         "@cloudflare/vite-plugin": "^1.65.0",
         "@commitlint/cli": "^21.2.4",
         "@commitlint/config-conventional": "^21",
-        "@kekkon-nexus/config": "4.0.2",
+        "@kekkon-nexus/config": "4.4.1",
         "@tailwindcss/vite": "^4.3.3",
         "@types/bun": "latest",
         "@types/mdx": "^2.0.14",
         "@types/node": "^26.6.5",
         "naga-wasm": "^30.1.0",
-        "oxfmt": "0.74.0",
-        "oxlint": "1.89.0",
-        "oxlint-tsgolint": "^7.0.2005",
         "tailwindcss": "^4.3.3",
         "tombi": "1.9.6",
-        "typescript": "^7.0.2",
         "v8r": "6.1.0",
-        "vite": "npm:@voidzero-dev/vite-plus-core@^1.3.0",
-        "vite-plus": "^1.3.0",
+        "vite": "npm:@voidzero-dev/vite-plus-core@^8.4.2000",
+        "vite-plus": "^1.10.0",
         "wrangler": "^4.153.0"
       }
     }
@@ -85,17 +81,11 @@
     "@kekkon-nexus/config": "catalog:dev",
     "@types/bun": "catalog:dev",
     "@types/node": "catalog:dev",
-    "oxfmt": "catalog:dev",
-    "oxlint": "catalog:dev",
-    "oxlint-tsgolint": "catalog:dev",
     "tombi": "catalog:dev",
-    "typescript": "catalog:dev",
     "v8r": "catalog:dev",
     "vite-plus": "catalog:dev"
   },
   "overrides": {
-    "oxfmt": "catalog:dev",
-    "oxlint": "catalog:dev",
     "vite": "catalog:dev"
   },
   "patchedDependencies": {
