@@ -182,8 +182,13 @@ fn lint(
             continue;
         };
 
-        if config.default_ignores && atypical_commit::ignore::is_ignored(header)
-        {
+        let ignored = config.default_ignores
+            && atypical_commit::ignore::is_ignored(header)
+            || config.ignores.iter().any(|pattern| {
+                atypical_commit::ignore::matches(pattern, header)
+            });
+
+        if ignored {
             continue;
         }
 

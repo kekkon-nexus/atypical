@@ -84,6 +84,9 @@ pub struct CommitConfig {
     /// Skip machine-generated headers (merges, reverts, version
     /// bumps...); not part of the grammar, so absent from `Tokens`.
     pub default_ignores: bool,
+    /// Headers to skip on top of the default ignores, as patterns
+    /// where `*` matches any run; see [`crate::ignore::matches`].
+    pub ignores: Vec<String>,
 }
 
 /// A `[commit]` section that cannot be lowered into slots.
@@ -169,6 +172,7 @@ impl Default for CommitConfig {
         Self {
             slots: None,
             default_ignores: true,
+            ignores: Vec::new(),
         }
     }
 }
@@ -323,6 +327,16 @@ mod tests {
             toml::from_str("default-ignores = false").unwrap();
 
         assert!(!config.default_ignores);
+    }
+
+    #[test]
+    fn test_ignores_are_empty_unless_set() {
+        assert!(CommitConfig::default().ignores.is_empty());
+
+        let config: CommitConfig =
+            toml::from_str("ignores = [\"WIP*\", \"Initial commit\"]").unwrap();
+
+        assert_eq!(config.ignores, ["WIP*", "Initial commit"]);
     }
 
     #[test]
