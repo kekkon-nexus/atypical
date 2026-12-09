@@ -128,18 +128,27 @@ platform`.
 ### Blockers
 
 **Node.** The fat LTO trap is gone: the
-[repro](https://github.com/ryansuhartanto/jco-wasip3) runs to completion and
-`--version` and clap errors print under `jco run`. What's left:
+[repro](https://github.com/ryansuhartanto/jco-wasip3) runs to completion. A
+command component can only exit ok or err under WASI, so every nonzero exit
+reached Node as 1. `atypical-commit-wasm` exports `run` returning `outcome`
+instead, and imports `atypical:commit/git`.
 
-- The P3 shim preopens nothing by default. A host has to call `_setPreopens`
-  from `@bytecodealliance/preview3-shim/filesystem` (`jco run --jco-import`).
-- With `{ "/": "/" }` preopened, an absolute `--config` lints correctly.
-  Relative paths and upward discovery still fail with `No such file or
+Tested with `jco transpile --map "atypical:commit/git=./git.mjs"` and a host
+calling `run` after `_setPreopens({ "/": "/" })`: clean, violations, usage
+errors, git errors and `unavailable` (git not on `PATH`) all map to the right
+exit code, `--version` and clap errors print, and stdin linting works. What's
+left:
+
+- The P3 shim preopens nothing by default, so the host has to call
+  `_setPreopens` from `@bytecodealliance/preview3-shim/filesystem`.
+- Relative paths and upward discovery still fail with `No such file or
   directory`, also with a `"."` preopen added or `_setCwd` from `/cli`. Not
-  located.
-- A nonzero exit also prints a `ComponentError` stack before the output.
+  located. An absolute `--config` works.
+- The Node host isn't in the repo yet: its packaging is still an open question.
 - Node 24+ may be needed, while `npm/package.json` says `>=18`. This comes from
   one third-party report.
+- `wasmtime run` can't run the component as a command anymore. It needs
+  `--invoke` and a git import, or a stub composed in with `wac`. Untested.
 
 **Python.** wasmtime-py 51.0.0 only has `add_wasip2`, and
 [issue #333](https://github.com/bytecodealliance/wasmtime-py/issues/333) on

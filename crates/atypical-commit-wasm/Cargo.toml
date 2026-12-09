@@ -1,0 +1,17 @@
+[package]
+name = "atypical-commit-wasm"
+version.workspace = true
+edition.workspace = true
+description.workspace = true
+repository.workspace = true
+license.workspace = true
+keywords.workspace = true
+categories = ["command-line-utilities", "development-tools", "wasm"]
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+atypical-commit = { workspace = true }
+wit-bindgen = { workspace = true, features = ["macros", "realloc", "std"] }
