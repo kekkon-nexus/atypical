@@ -318,7 +318,14 @@ fn lint(
             continue;
         };
 
-        if config.default_ignores && crate::ignore::is_ignored(header) {
+        let ignored = config.default_ignores
+            && crate::ignore::is_ignored(header)
+            || config
+                .ignores
+                .iter()
+                .any(|pattern| crate::ignore::matches(pattern, header));
+
+        if ignored {
             continue;
         }
 

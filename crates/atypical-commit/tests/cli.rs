@@ -190,6 +190,61 @@ fn default_ignores_can_be_disabled() {
 }
 
 #[test]
+fn ignores_skip_matching_headers() {
+    let config = fixture(
+        "ignores.toml",
+        &format!(
+            "extends = '{STANDARD_PRESET}'\n[commit]\nignores = ['WIP*']\n"
+        ),
+    );
+    let config = config.to_str().unwrap();
+
+    let output = lint(&["--config", config, "-"], Some("WIP: half done\n"));
+
+    assert_eq!(output.status.code(), Some(0), "{}", stderr(&output));
+
+    let output = lint(&["--config", config, "-"], Some("feat: not WIP\n"));
+
+    assert_eq!(output.status.code(), Some(1));
+}
+
+#[test]
+fn ignores_apply_without_default_ignores() {
+    let config = fixture(
+        "ignores-only.toml",
+        &format!(
+            "extends = '{STANDARD_PRESET}'\n[commit]\ndefault-ignores = false\n\
+             ignores = ['Merge *']\n"
+        ),
+    );
+
+    let output = lint(
+        &["--config", config.to_str().unwrap(), "-"],
+        Some("Merge branch 'main'\n"),
+    );
+
+    assert_eq!(output.status.code(), Some(0), "{}", stderr(&output));
+}
+
+#[test]
+fn ignores_apply_to_a_range() {
+    let dir = repo("range-custom-ignores", &["add(exe)[int]: one", "WIP: two"]);
+
+    std::fs::write(
+        dir.join("atypical.toml"),
+        format!(
+            "extends = '{STANDARD_PRESET}'\n[commit]\nignores = ['WIP*']\n"
+        ),
+    )
+    .unwrap();
+
+    let root = rev(&dir, "HEAD~1");
+    let output = lint_in(&dir, &["--from", &root], None);
+
+    assert_eq!(output.status.code(), Some(0), "{}", stderr(&output));
+}
+
+#[test]
 fn invalid_keyword_reports_and_fails() {
     let output = lint(
         &["--config", STANDARD_PRESET, "-"],
