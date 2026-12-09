@@ -5,7 +5,7 @@ the crate READMEs.
 
 ## Layout
 
-Rust workspace on nightly, two crates:
+Rust workspace on nightly, three crates:
 
 - `crates/atypical-commit`: `commit-lint` (`src/cli.rs`, with
   `src/range.rs` behind `--from`/`--to`; `src/main.rs` only runs git
@@ -14,6 +14,9 @@ Rust workspace on nightly, two crates:
   `Tokens`; `src/ignore.rs` holds the default ignores.
 - `crates/atypical-config`: `find`, `load`, `resolve`, `section`. Owns
   `extends` and named-array merging; knows no section schema.
+- `crates/atypical-commit-wasm`: the `wasm32-wasip3` component. It
+  exports `run`, returning the outcome for the host to map, and imports
+  git from the host (`wit/world.wit`).
 
 The grammar is data: `Tokens` is an ordered slot list that `prefix()`
 walks from chumsky's context. New syntax extends `Slot`/`CommitConfig`,

@@ -26,5 +26,7 @@ oxc_resolver = "11.24"
 semver = { version = "1.0", default-features = false }
 serde = { version = "1.0", default-features = false }
 toml = { version = "1.1", default-features = false }
+wit-bindgen = { version = "0.64", default-features = false }
 
+atypical-commit = { version = "0.5", path = "crates/atypical-commit" }
 atypical-config = { version = "0.5", path = "crates/atypical-config" }
