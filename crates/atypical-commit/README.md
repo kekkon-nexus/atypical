@@ -39,8 +39,8 @@ Only the header is linted: the first line that is neither blank nor a
 | Exit | Meaning                                                  |
 | ---- | -------------------------------------------------------- |
 | `0`  | Valid, or no `[commit]` section to lint against          |
-| `1`  | Failed linting, an empty message in a range, or an error |
-| `2`  | Usage error, or no commit message to lint                |
+| `1`  | Failed linting, or an empty message in a range           |
+| `2`  | Usage error, no commit message to lint, or another error |
 
 As a `commit-msg` hook, in `.husky/commit-msg` or an executable
 `.git/hooks/commit-msg` starting with `#!/bin/sh`:
