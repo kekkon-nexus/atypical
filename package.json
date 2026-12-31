@@ -18,8 +18,8 @@
     },
     "catalogs": {
       "fumadocs": {
-        "fumadocs-core": "16.17.10",
-        "fumadocs-mdx": "15.4.8",
+        "fumadocs-core": "17.0.7",
+        "fumadocs-mdx": "16.1.7",
         "fumadocs-ui": "npm:@fumadocs/base-ui@16.17.7"
       },
       "shadcn": {
