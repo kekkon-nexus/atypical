@@ -9,10 +9,14 @@ keywords.workspace = true
 categories = ["config", "development-tools"]
 
 [dependencies]
-oxc_resolver = { workspace = true }
+oxc_resolver = { workspace = true, optional = true }
 serde = { workspace = true }
 toml = { workspace = true, features = ["parse", "serde", "std"] }
 
 [dev-dependencies]
 indoc = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
+
+[features]
+default = ["npm"]
+npm = ["dep:oxc_resolver"]

@@ -27,7 +27,9 @@ serde = { workspace = true, features = ["alloc", "derive"] }
 toml = { workspace = true, features = ["parse", "serde", "std"] }
 
 [features]
-default = ["cli", "color", "std"]
+default = ["cli", "color", "npm", "std"]
+
+npm = ["atypical-config/npm"]
 
 std = [
   "anyhow/std",

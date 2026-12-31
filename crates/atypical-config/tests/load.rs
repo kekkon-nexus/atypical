@@ -668,6 +668,7 @@ fn extends_to_a_missing_file_is_an_io_error() {
     );
 }
 
+#[cfg(feature = "npm")]
 #[test]
 fn extends_an_npm_package_file_loads() {
     let root = tree("extends-npm");
@@ -691,6 +692,7 @@ fn extends_an_npm_package_file_loads() {
     );
 }
 
+#[cfg(feature = "npm")]
 #[test]
 fn extends_an_absent_npm_package_is_a_resolve_error() {
     // Outside the repository: resolution would otherwise walk up into
@@ -707,6 +709,24 @@ fn extends_an_absent_npm_package_is_a_resolve_error() {
     assert_matches!(missing, atypical_config::Error::Resolve(..));
     assert!(missing.to_string().contains("npm:missing-package"));
     assert!(std::error::Error::source(&missing).is_some());
+}
+
+#[cfg(not(feature = "npm"))]
+#[test]
+fn extends_an_npm_package_without_feature_is_rejected() {
+    let root = tree("extends-npm-disabled");
+    let file = root.join(atypical_config::FILE_NAME);
+
+    std::fs::write(&file, "extends = \"npm:atypical-preset/preset.toml\"\n")
+        .unwrap();
+
+    let rejected =
+        atypical_config::load::<Section>(&file, "commit").unwrap_err();
+
+    assert_matches!(
+        &rejected,
+        atypical_config::Error::Scheme(scheme) if scheme == "npm"
+    );
 }
 
 #[test]
