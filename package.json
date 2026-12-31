@@ -37,9 +37,9 @@
         "react-dom": "^19.3.1"
       },
       "dev": {
-        "@commitlint/cli": "^21.2.4",
-        "@commitlint/config-conventional": "^21",
-        "@kekkon-nexus/config": "4.4.1",
+        "@commitlint/cli": "^21.3.0",
+        "@commitlint/config-conventional": "^21.3.0",
+        "@kekkon-nexus/config": "4.5.0",
         "@tailwindcss/vite": "^4.3.5",
         "@types/bun": "latest",
         "@types/mdx": "^2.0.14",
@@ -48,8 +48,8 @@
         "tailwindcss": "^4.3.3",
         "tombi": "1.9.6",
         "v8r": "6.1.0",
-        "vite": "npm:@voidzero-dev/vite-plus-core@^8.4.2000",
-        "vite-plus": "^1.10.0",
+        "vite": "npm:@voidzero-dev/vite-plus-core@^8.4.5000",
+        "vite-plus": "^1.12.0",
         "wrangler": "^4.171.1"
       }
     }
