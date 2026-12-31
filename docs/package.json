@@ -23,7 +23,6 @@
     "fumadocs-ui": "catalog:fumadocs",
     "fumapress": "catalog:fumadocs",
     "hast-util-to-jsx-runtime": "catalog:",
-    "hono": "catalog:",
     "next-themes": "catalog:",
     "react": "catalog:react",
     "react-dom": "catalog:react",
