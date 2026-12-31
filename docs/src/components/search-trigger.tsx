@@ -12,14 +12,14 @@ import { InputGroup, InputGroupAddon, InputGroupText } from "@/components/ui/inp
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { cn } from "@/lib/utils";
 
-function SearchTrigger({ hideIfDisabled, variant, ...props }: SearchTriggerProps) {
+function SearchTrigger({ hideIfDisabled, variant: _variant, size, ...props }: SearchTriggerProps) {
   const { enabled, setOpenSearch } = useSearchContext();
   if (hideIfDisabled && !enabled) return;
 
   return (
     <Button
       variant="ghost"
-      size="icon-sm"
+      size={size ?? "icon-sm"}
       data-search=""
       aria-label="Open Search"
       onClick={() => setOpenSearch(true)}

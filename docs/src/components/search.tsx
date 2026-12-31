@@ -2,7 +2,7 @@
 
 import { useRouter } from "fumadocs-core/framework";
 import {
-  useFetchSearch,
+  useStaticSearch,
   type SearchResultItem,
   type SearchResultRecord,
 } from "fumadocs-core/search/client";
@@ -72,7 +72,9 @@ function toGroups(items: SearchResultItem[], query: string) {
 
 export function SearchDialog({ open, onOpenChange }: SharedProps) {
   const router = useRouter();
-  const { search, onSearchChange, isLoading, data } = useFetchSearch();
+  const { search, onSearchChange, isLoading, data } = useStaticSearch({
+    from: "/api/search.json",
+  });
 
   const onSelect = (url: string) => {
     // oxlint-disable-next-line no-void

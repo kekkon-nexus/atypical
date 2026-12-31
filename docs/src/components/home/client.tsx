@@ -1,7 +1,7 @@
 "use client";
 
+import { Link } from "fumadocs-core/framework";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
-import { Link } from "waku";
 
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { Bench } from "@/lib/bench";
@@ -367,7 +367,7 @@ export function BenchRace({ bench }: { bench: Omit<Bench, "lanes" | "file"> }) {
           hyperfine, 100 runs after 10 warmup · {bench.cpu} · {bench.date}
         </p>
         <Link
-          to="/docs/benchmarks"
+          href="/docs/benchmarks"
           className="shrink-0 underline underline-offset-2"
         >
           reproduce
