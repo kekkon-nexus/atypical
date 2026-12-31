@@ -1,0 +1,32 @@
+package atypical:commit@0.5.0;
+
+/// Git, spawned by the host. Only spawning: arguments, record parsing
+/// and error text stay in the component.
+interface git {
+  record output {
+    /// `none` when git was killed by a signal.
+    code: option<s32>,
+    stdout: list<u8>,
+    stderr: list<u8>,
+  }
+
+  /// Run `git` with `args`. Fails with the reason when git cannot be
+  /// run at all.
+  run: func(args: list<string>) -> result<output, string>;
+}
+
+world commit-lint {
+  import git;
+
+  /// How a run ended; each host maps it to its own exit status.
+  enum outcome {
+    clean,
+    violations,
+    usage-error,
+    unavailable,
+    internal-error,
+  }
+
+  /// Lint as `commit-lint` would with `args`, the program name first.
+  export run: func(args: list<string>) -> outcome;
+}
