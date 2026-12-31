@@ -7,9 +7,9 @@
 
 use std::path::{Path, PathBuf};
 
-#[cfg(feature = "npm")]
+#[cfg(feature = "resolver-npm")]
 pub use oxc_resolver::ResolveError;
-#[cfg(feature = "npm")]
+#[cfg(feature = "resolver-npm")]
 use oxc_resolver::{ResolveOptions, Resolver};
 use serde::de::DeserializeOwned;
 
@@ -24,7 +24,7 @@ pub enum Error {
     /// `extends` is not a string or an array of strings.
     Extends(PathBuf),
     /// An `npm:` specifier that does not resolve to a file.
-    #[cfg(feature = "npm")]
+    #[cfg(feature = "resolver-npm")]
     Resolve(String, ResolveError),
     /// An `extends` `scheme:` naming an ecosystem with no resolver yet.
     Scheme(String),
@@ -64,7 +64,7 @@ impl std::fmt::Display for Error {
                 "`extends` in {} must be a string or an array of strings",
                 path.display()
             ),
-            #[cfg(feature = "npm")]
+            #[cfg(feature = "resolver-npm")]
             Error::Resolve(base, error) => {
                 write!(f, "cannot resolve `extends = \"{base}\"`: {error}")
             }
@@ -90,7 +90,7 @@ impl std::error::Error for Error {
         match self {
             Error::Io(error) => Some(error),
             Error::Toml(error) => Some(error),
-            #[cfg(feature = "npm")]
+            #[cfg(feature = "resolver-npm")]
             Error::Resolve(_, error) => Some(error),
             Error::Cycle(_)
             | Error::Extends(_)
@@ -136,10 +136,10 @@ pub fn section<T: DeserializeOwned>(
 /// Targets take two forms:
 ///
 /// - A `scheme:spec` prefix names the ecosystem to resolve `spec` in.
-///   Only `npm` is wired up (behind the `npm` feature, enabled by
-///   default), through the shared `node_modules` layout npm, pnpm,
-///   yarn and bun populate; every other scheme is the seam a
-///   per-ecosystem resolver (`cargo`, `pip`, ...) drops into.
+///   Only `npm` is wired up (behind the `resolver-npm` feature,
+///   enabled by default), through the shared `node_modules` layout
+///   npm, pnpm, yarn and bun populate; every other scheme is the seam
+///   a per-ecosystem resolver (`cargo`, `pip`, ...) drops into.
 /// - Anything else is a file relative to the extending file, written
 ///   `./x`, `../x`, an absolute path, or a bare name.
 ///
@@ -214,7 +214,7 @@ fn locate(dir: &Path, base: &str) -> Result<PathBuf, Error> {
             if scheme.len() > 1
                 && scheme.chars().all(|c| c.is_ascii_lowercase()) =>
         {
-            #[cfg(feature = "npm")]
+            #[cfg(feature = "resolver-npm")]
             if scheme == "npm" {
                 return resolve_package(dir, base, spec);
             }
@@ -228,7 +228,7 @@ fn locate(dir: &Path, base: &str) -> Result<PathBuf, Error> {
 
 /// Resolve an npm-style specifier through `node_modules`, naming the
 /// whole `label` (scheme included) if it fails.
-#[cfg(feature = "npm")]
+#[cfg(feature = "resolver-npm")]
 fn resolve_package(
     dir: &Path,
     label: &str,

@@ -668,7 +668,7 @@ fn extends_to_a_missing_file_is_an_io_error() {
     );
 }
 
-#[cfg(feature = "npm")]
+#[cfg(feature = "resolver-npm")]
 #[test]
 fn extends_an_npm_package_file_loads() {
     let root = tree("extends-npm");
@@ -692,7 +692,7 @@ fn extends_an_npm_package_file_loads() {
     );
 }
 
-#[cfg(feature = "npm")]
+#[cfg(feature = "resolver-npm")]
 #[test]
 fn extends_an_absent_npm_package_is_a_resolve_error() {
     // Outside the repository: resolution would otherwise walk up into
@@ -711,7 +711,7 @@ fn extends_an_absent_npm_package_is_a_resolve_error() {
     assert!(std::error::Error::source(&missing).is_some());
 }
 
-#[cfg(not(feature = "npm"))]
+#[cfg(not(feature = "resolver-npm"))]
 #[test]
 fn extends_an_npm_package_without_feature_is_rejected() {
     let root = tree("extends-npm-disabled");

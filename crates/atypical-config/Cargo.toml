@@ -18,5 +18,5 @@ indoc = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
 
 [features]
-default = ["npm"]
-npm = ["dep:oxc_resolver"]
+default = ["resolver-npm"]
+resolver-npm = ["dep:oxc_resolver"]
