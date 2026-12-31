@@ -228,6 +228,18 @@ pass unlinted, as in [commitlint](https://commitlint.js.org/reference/configurat
 - release bumps: a semver version, optionally behind `chore:` or
   `chore(<scope>):` and a `[skip ci]`-style marker
 
+### Ignores
+
+`ignores` skips more headers, with or without the default ignores.
+Each pattern matches the whole header, where `*` matches any run:
+
+```toml
+[commit]
+ignores = ["WIP*", "Initial commit"]
+```
+
+Like any array that isn't named, it replaces the one from `extends`.
+
 ## License
 
 MIT OR Apache-2.0

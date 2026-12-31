@@ -41,3 +41,23 @@ any case, inside `[...]` or `(...)`.
 | `release: v1.2.3`                  | No      |
 | `1.2.3 [skip ci] and more`         | No      |
 | `1.2`                              | No      |
+
+## Custom ignores
+
+`ignores` skips more headers, with or without the default ignores.
+Each pattern matches the whole header, where `*` matches any run.
+
+```toml
+[commit]
+ignores = ["WIP*", "Initial commit"]
+```
+
+| Pattern              | Header                          | Ignored |
+| -------------------- | ------------------------------- | ------- |
+| `WIP*`               | `WIP: half done`                | Yes     |
+| `WIP*`               | `add: WIP`                      | No      |
+| `Initial commit`     | `initial commit`                | No      |
+| `Bump * from * to *` | `Bump clap from 4.6.7 to 4.6.9` | Yes     |
+
+Like any array that isn't named, it replaces the one from
+[`extends`](/docs/configuration/extends).

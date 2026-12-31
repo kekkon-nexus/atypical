@@ -1,4 +1,5 @@
-//! Headers git and forges write on their own, exempt from linting.
+//! Headers exempt from linting: those git and forges write on their own,
+//! and the patterns `ignores` adds.
 //! Mirrors commitlint's default ignores (`@commitlint/is-ignored`).
 
 use std::borrow::Cow;
@@ -22,6 +23,31 @@ pub const WILDCARDS: &[Matcher] = &[
 /// Whether the header is machine-generated and exempt from linting.
 pub fn is_ignored(header: &str) -> bool {
     WILDCARDS.iter().any(|matches| matches(header))
+}
+
+/// Whether `header` matches `pattern` whole, where `*` matches any
+/// run of characters, none included, and everything else only itself.
+pub fn matches(pattern: &str, header: &str) -> bool {
+    let mut parts = pattern.split('*');
+    let first = parts.next().unwrap_or_default();
+
+    let Some(mut rest) = header.strip_prefix(first) else {
+        return false;
+    };
+
+    let Some(last) = parts.next_back() else {
+        return rest.is_empty();
+    };
+
+    for part in parts {
+        let Some(at) = rest.find(part) else {
+            return false;
+        };
+
+        rest = &rest[at + part.len()..];
+    }
+
+    rest.ends_with(last)
 }
 
 /// `Merge pull request #1 ...`, `Merge branch 'x'`, `Merge x into y`.
@@ -225,6 +251,37 @@ mod tests {
         assert!(!is_ignored("1.2.3 [skip ci] and more"));
         assert!(!is_ignored("1.2.3 [not ci]"));
         assert!(!is_ignored("1.2.3 [skip"));
+    }
+
+    #[test]
+    fn test_a_pattern_without_wildcards_matches_the_whole_header() {
+        assert!(matches("Initial commit", "Initial commit"));
+
+        assert!(!matches("Initial commit", "Initial commit!"));
+        assert!(!matches("Initial commit", "initial commit"));
+        assert!(!matches("Initial", "Initial commit"));
+    }
+
+    #[test]
+    fn test_a_wildcard_matches_any_run() {
+        assert!(matches("WIP*", "WIP"));
+        assert!(matches("WIP*", "WIP: half done"));
+        assert!(matches("*[skip lint]", "add: x [skip lint]"));
+        assert!(matches(
+            "Bump * from * to *",
+            "Bump clap from 4.6.7 to 4.6.9"
+        ));
+        assert!(matches("*", ""));
+
+        assert!(!matches("WIP*", "add: WIP"));
+        assert!(!matches("Bump * from * to *", "Bump clap to 4.6.9"));
+    }
+
+    #[test]
+    fn test_only_the_wildcard_is_special() {
+        assert!(matches("add(lib)?: [x]", "add(lib)?: [x]"));
+
+        assert!(!matches("add?", "adds"));
     }
 
     #[test]
