@@ -1,2 +1,3 @@
 .vscode/
 docs/content/**/meta.json
+docs/dist/

@@ -8,9 +8,9 @@ import {
   RiScalesLine,
   RiTerminalLine,
 } from "@remixicon/react";
+import { Link } from "fumadocs-core/framework";
 import { ServerCodeBlock } from "fumadocs-ui/components/codeblock.rsc";
 import type { ReactNode } from "react";
-import { Link } from "waku";
 
 import Dither from "@/components/dither";
 import { BenchRace, Switcher, Terminal } from "@/components/home/client";
@@ -123,7 +123,7 @@ export default function Home() {
               ]}
             />
             <Link
-              to="/docs"
+              href="/docs"
               className="mt-6 w-fit font-medium text-fd-primary underline underline-offset-4"
             >
               Then read the docs →
@@ -208,7 +208,7 @@ required = true`}
                       lang="toml"
                     />
                     <Link
-                      to={`/docs/presets/${value}`}
+                      href={`/docs/presets/${value}`}
                       className="w-fit text-sm font-medium underline underline-offset-4"
                     >
                       {label} preset →
@@ -298,7 +298,7 @@ function Actions() {
   return (
     <div className="flex flex-row items-center gap-4 flex-wrap w-fit">
       <Link
-        to="/docs"
+        href="/docs"
         className={cn(buttonVariants({ size: "lg" }))}
       >
         Read docs
