@@ -43,7 +43,7 @@
         "@commitlint/cli": "^21.2.4",
         "@commitlint/config-conventional": "^21",
         "@kekkon-nexus/config": "4.4.1",
-        "@tailwindcss/vite": "^4.3.3",
+        "@tailwindcss/vite": "^4.3.5",
         "@types/bun": "latest",
         "@types/mdx": "^2.0.14",
         "@types/node": "^26.6.5",
