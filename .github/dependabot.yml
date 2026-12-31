@@ -6,15 +6,64 @@ updates:
       interval: weekly
     commit-message:
       prefix: ref[upg]
+    groups:
+      clap:
+        patterns:
+          - clap
+          - clap-*
+      minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
   - package-ecosystem: bun
     directory: /
     schedule:
       interval: weekly
     commit-message:
       prefix: ref[upg]
+    groups:
+      react:
+        patterns:
+          - react
+          - react-dom
+          - react-server-dom-webpack
+          - "@types/react"
+          - "@types/react-dom"
+      fumadocs:
+        patterns:
+          - fumadocs-*
+          - "@fumadocs/*"
+      tailwindcss:
+        patterns:
+          - tailwindcss
+          - "@tailwindcss/*"
+      cloudflare:
+        patterns:
+          - wrangler
+          - "@cloudflare/*"
+      commitlint:
+        patterns:
+          - "@commitlint/*"
+      vite:
+        patterns:
+          - vite
+          - vite-plus
+          - "@voidzero-dev/*"
+      minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
     commit-message:
       prefix: ref(ci)[upg]
+    groups:
+      actions:
+        patterns:
+          - "*"
