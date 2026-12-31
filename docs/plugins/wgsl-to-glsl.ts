@@ -21,7 +21,6 @@ export function wgslToGlsl(): Plugin {
           version: "300 es",
           stage,
           entryPoint,
-          reflect: true,
           flags: { adjustCoordinateSpace: false },
         });
       const { code: vertex } = write("vertex", "vs_main");
