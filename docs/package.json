@@ -14,10 +14,10 @@
   "dependencies": {
     "@base-ui/react": "catalog:shadcn",
     "@remixicon/react": "catalog:shadcn",
-    "class-variance-authority": "catalog:shadcn",
     "cmdk": "catalog:shadcn",
     "cn": "catalog:shadcn",
     "compressorjs": "catalog:",
+    "cva": "catalog:shadcn",
     "fumadocs-core": "catalog:fumadocs",
     "fumadocs-mdx": "catalog:fumadocs",
     "fumadocs-ui": "catalog:fumadocs",
